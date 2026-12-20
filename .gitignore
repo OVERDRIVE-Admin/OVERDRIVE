@@ -1,0 +1,9 @@
+# Local backend runtime data (passwords, tokens, database copies)
+local-server-data/
+
+# Dependencies (none required today, but don't commit them if added)
+node_modules/
+
+# Editor / OS noise
+.DS_Store
+*.log

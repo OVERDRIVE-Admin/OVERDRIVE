@@ -365,8 +365,12 @@
     if (modeOut) {
       if (!state.isFirebase) {
         modeOut.textContent = "Not connected";
+      } else if (state.connectionState === "error") {
+        modeOut.textContent = "Firebase (connection error)";
+      } else if (window.firebase && window.firebase.__localBackend) {
+        modeOut.textContent = "Firebase (local backend)";
       } else {
-        modeOut.textContent = state.connectionState === "error" ? "Firebase (connection error)" : "Firebase Realtime DB";
+        modeOut.textContent = "Firebase Realtime DB";
       }
     }
     if (syncOut) {

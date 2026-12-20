@@ -1,8 +1,47 @@
 # OVERDRIVE — Setup & Deployment Guide
 
-This site runs **only on Firebase Authentication + Firebase Realtime Database**. There is no Demo Mode, no local-storage backend, and no client-side password check. Until you paste your Firebase Web App config into `config.js`, the public board shows a short "not connected" notice and Stall Admin stays locked.
+This site runs **only on Firebase Authentication + Firebase Realtime Database**. There is no Demo Mode, no local-storage backend, and no client-side password check. Two ways to run it: the bundled **local backend** (section 0 — works immediately, no Google account) or a **real Firebase project** (sections 1–5, for GitHub Pages / event day). Until one of the two is connected, the public board shows a short "not connected" notice and Stall Admin stays locked.
 
 > **Secrets:** This repository is public. Never commit the shared stall admin password, Wi-Fi credentials, or the ESP32 device password. Share the admin password with the three admins privately (and change it in the Firebase Console whenever needed).
+
+---
+
+## 0. Fastest path — local backend (no Google account needed)
+
+If you just want Stall Admin sign-in and live updates working **right now** (preview, practice, event-day dry runs), run the bundled Firebase-compatible backend instead of a Google Firebase project:
+
+```bash
+node local-server.js
+```
+
+```
+──────────────────────────────────────────────────────────
+  OVERDRIVE local backend (Firebase-compatible)
+──────────────────────────────────────────────────────────
+  Site:      http://localhost:4173/
+  Mailbox:   http://localhost:4173/mailbox
+  Admins:    vaibhavthegoat123@gmail.com, nimit3956@gmail.com, administrator.overdrive@gmail.com
+  Password:  Overdrive-xxxxxxxx        (also saved to local-server-data/admin-password.txt)
+──────────────────────────────────────────────────────────
+```
+
+What you get (config.js is already set to `localBackend: true`):
+
+- **Email/Password sign-in** for the three allowlisted admins (Google sign-in stays off locally).
+- **The real email-verification gate**: sign in → the panel asks to verify → tap **Resend verification email** (the local mailbox opens at `/mailbox`) → click the link → sign out → sign in again → dashboard unlocks.
+- **The same protection as `database.rules.json`**: only allowlisted, email-verified admins can write; `adminNotes` is admin-only; scores/winners are rejected when the game's mode does not match; forged or expired tokens get `Permission denied`.
+- **Live updates** across tabs (Server-Sent Events with an automatic polling fallback).
+- **Persistence** in `local-server-data/` (gitignored). Delete that folder to reset to `database.seed.json` with fresh admin accounts.
+
+Run the integration tests with:
+
+```bash
+npm install --no-save jsdom
+node local-server.js --port 4199 &
+OVERDRIVE_TEST_BASE=http://127.0.0.1:4199 node firebase-shim.test.js
+```
+
+**Switching to real Firebase later:** paste your Web App config into `firebase` in `config.js`, set `localBackend: false`, and set `enableGoogleSignIn: true` if you enable the Google provider — then follow sections 1–5 below. `firebase-shim.js` becomes a no-op automatically.
 
 ---
 
