@@ -1,0 +1,51 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "games": {
+      ".read": true,
+      ".write": "auth != null && (auth.token.email === 'vaibhavthegoat123@gmail.com' || auth.token.email === 'nimit3956@gmail.com' || auth.token.email === 'administrator.overdrive@gmail.com') && auth.token.email_verified === true",
+      "$gameId": {
+        ".validate": "newData.hasChildren(['name', 'source', 'active']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 60 && (newData.child('source').val() === 'esp32' || newData.child('source').val() === 'manual') && newData.child('active').isBoolean() && (!newData.hasChild('mode') || newData.child('mode').val() === 'high-score' || newData.child('mode').val() === 'winners' || newData.child('mode').val() === 'none') && (!newData.hasChild('tagline') || (newData.child('tagline').isString() && newData.child('tagline').val().length <= 140)) && (!newData.hasChild('icon') || newData.child('icon').isString()) && (!newData.hasChild('order') || newData.child('order').isNumber())"
+      }
+    },
+
+    "menu": {
+      ".read": true,
+      ".write": "auth != null && (auth.token.email === 'vaibhavthegoat123@gmail.com' || auth.token.email === 'nimit3956@gmail.com' || auth.token.email === 'administrator.overdrive@gmail.com') && auth.token.email_verified === true",
+      "$itemId": {
+        ".validate": "newData.hasChildren(['name', 'price', 'status']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 60 && newData.child('price').isNumber() && newData.child('price').val() >= 0 && newData.child('price').val() <= 10000 && (newData.child('status').val() === 'in_stock' || newData.child('status').val() === 'low_stock' || newData.child('status').val() === 'out_of_stock') && (!newData.hasChild('description') || (newData.child('description').isString() && newData.child('description').val().length <= 140)) && (!newData.hasChild('order') || newData.child('order').isNumber())"
+      }
+    },
+
+    "scores": {
+      ".read": true,
+      ".indexOn": ["game", "score", "timestamp"],
+      "$scoreId": {
+        ".write": "(auth != null && (auth.token.email === 'vaibhavthegoat123@gmail.com' || auth.token.email === 'nimit3956@gmail.com' || auth.token.email === 'administrator.overdrive@gmail.com') && auth.token.email_verified === true && (!newData.exists() || root.child('games').child(newData.child('game').val()).child('mode').val() === 'high-score')) || (auth != null && auth.uid === 'YOUR_ESP32_UID' && !data.exists() && newData.exists() && newData.child('game').val() === 'basketball' && root.child('games/basketball/mode').val() === 'high-score')",
+        ".validate": "newData.hasChildren(['game', 'score', 'player', 'timestamp']) && newData.child('game').isString() && newData.child('game').val().length > 0 && newData.child('game').val().length <= 40 && root.child('games').child(newData.child('game').val()).child('mode').val() === 'high-score' && (((auth.token.email === 'vaibhavthegoat123@gmail.com' || auth.token.email === 'nimit3956@gmail.com' || auth.token.email === 'administrator.overdrive@gmail.com') && auth.token.email_verified === true) || newData.child('game').val() === 'basketball') && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 9999 && newData.child('player').isString() && newData.child('player').val().length > 0 && newData.child('player').val().length <= 40 && (((auth.token.email === 'vaibhavthegoat123@gmail.com' || auth.token.email === 'nimit3956@gmail.com' || auth.token.email === 'administrator.overdrive@gmail.com') && auth.token.email_verified === true) || newData.child('player').val() === 'Anonymous') && newData.child('timestamp').isNumber() && (!newData.hasChild('isAnonymous') || newData.child('isAnonymous').isBoolean()) && (!newData.hasChild('source') || newData.child('source').val() === 'esp32' || newData.child('source').val() === 'admin') && (!newData.hasChild('isAnonymous') || newData.child('isAnonymous').val() === false || newData.child('player').val() === 'Anonymous')"
+      }
+    },
+
+    "winners": {
+      ".read": true,
+      ".indexOn": ["game", "scoredAt", "timestamp"],
+      "$winnerId": {
+        ".write": "auth != null && (auth.token.email === 'vaibhavthegoat123@gmail.com' || auth.token.email === 'nimit3956@gmail.com' || auth.token.email === 'administrator.overdrive@gmail.com') && auth.token.email_verified === true && (!newData.exists() || root.child('games').child(newData.child('game').val()).child('mode').val() === 'winners')",
+        ".validate": "newData.hasChildren(['game', 'player', 'tries', 'scoredAt', 'reward', 'timestamp']) && newData.child('game').isString() && newData.child('game').val().length > 0 && newData.child('game').val().length <= 40 && root.child('games').child(newData.child('game').val()).child('mode').val() === 'winners' && newData.child('player').isString() && newData.child('player').val().length > 0 && newData.child('player').val().length <= 40 && newData.child('tries').isNumber() && newData.child('tries').val() >= 1 && newData.child('tries').val() <= 999 && newData.child('scoredAt').isNumber() && newData.child('scoredAt').val() > 0 && newData.child('reward').isString() && newData.child('reward').val().length > 0 && newData.child('reward').val().length <= 80 && newData.child('timestamp').isNumber() && (!newData.hasChild('isAnonymous') || newData.child('isAnonymous').isBoolean()) && (!newData.hasChild('source') || newData.child('source').val() === 'admin') && (!newData.hasChild('isAnonymous') || newData.child('isAnonymous').val() === false || newData.child('player').val() === 'Anonymous')"
+      }
+    },
+
+    "announcement": {
+      ".read": true,
+      ".write": "auth != null && (auth.token.email === 'vaibhavthegoat123@gmail.com' || auth.token.email === 'nimit3956@gmail.com' || auth.token.email === 'administrator.overdrive@gmail.com') && auth.token.email_verified === true",
+      ".validate": "!newData.exists() || (newData.hasChildren(['message', 'timestamp']) && newData.child('message').isString() && newData.child('message').val().length <= 220 && newData.child('timestamp').isNumber())"
+    },
+
+    "adminNotes": {
+      ".read": "auth != null && (auth.token.email === 'vaibhavthegoat123@gmail.com' || auth.token.email === 'nimit3956@gmail.com' || auth.token.email === 'administrator.overdrive@gmail.com') && auth.token.email_verified === true",
+      ".write": "auth != null && (auth.token.email === 'vaibhavthegoat123@gmail.com' || auth.token.email === 'nimit3956@gmail.com' || auth.token.email === 'administrator.overdrive@gmail.com') && auth.token.email_verified === true"
+    }
+  }
+}

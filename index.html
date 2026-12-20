@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#070807">
+  <meta name="description" content="Live high scores, snack stock status, and instant alerts for the OVERDRIVE Christmas carnival stall on December 25, 2026.">
+  <title>OVERDRIVE — Live Stall Board</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='50%25' cy='40%25' r='60%25'%3E%3Cstop offset='0%25' stop-color='%23173830'/%3E%3Cstop offset='100%25' stop-color='%23050706'/%3E%3C/radialGradient%3E%3CradialGradient id='ball' cx='38%25' cy='38%25' r='62%25'%3E%3Cstop offset='0%25' stop-color='%23ff9b3d'/%3E%3Cstop offset='55%25' stop-color='%23f05a22'/%3E%3Cstop offset='100%25' stop-color='%23b82f12'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23e5b94c' stroke-opacity='0.65' stroke-width='2'/%3E%3Ccircle cx='32' cy='36' r='19' fill='url(%23ball)' stroke='%233d1208' stroke-width='2.2'/%3E%3Cpath d='M13 36h38M32 17v38' stroke='%233d1208' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M18.5 22.5c6 6 6 21 0 27M45.5 22.5c6 6 6 21 0 27' stroke='%233d1208' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cg transform='rotate(-14 32 18)'%3E%3Cpath d='M17 20 C20 6, 36 3, 47 16 L44 21 Z' fill='%23c9362c' stroke='%23821d17' stroke-width='1.5'/%3E%3Crect x='15' y='18' width='29' height='6.5' rx='3.2' fill='%23fffaf0'/%3E%3Ccircle cx='48.5' cy='17' r='4.2' fill='%23fffaf0'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="alternate icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="apple-touch-icon" href="./favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Crisp RetroUI Top Header -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" id="brand-logo-trigger" aria-label="OVERDRIVE home">
+        <span class="brand-title"><span class="brand-over">OVER</span><span class="brand-drive">DRIVE</span></span>
+        <span class="brand-sub" id="event-date">Dec 25</span>
+      </a>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          id="snow-toggle"
+          class="retro-icon-btn"
+          aria-pressed="true"
+          aria-label="Toggle snowfall animation"
+          title="Toggle snowfall"
+        >
+          <i data-lucide="snowflake" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Full-Bleed Poster Backdrop + Asymmetric RetroUI Bento Hero -->
+  <section id="top" class="hero-section">
+    <div class="hero-backdrop" aria-hidden="true">
+      <img src="./assets/overdrive-banner.webp" alt="" width="1080" height="610" decoding="async" fetchpriority="high">
+    </div>
+    <div class="hero-scrim" aria-hidden="true"></div>
+
+    <div class="hero-inner">
+      <!-- Live alert / high-score banners -->
+      <div class="banner-stack" aria-live="polite">
+        <div id="highscore-banner" class="retro-banner banner-gold hidden" role="status">
+          <div class="banner-content">
+            <i data-lucide="trophy" aria-hidden="true"></i>
+            <strong id="highscore-banner-title">New high score!</strong>
+            <span id="highscore-banner-text"></span>
+          </div>
+          <button type="button" id="highscore-banner-close" class="banner-close" aria-label="Dismiss high score banner">Dismiss</button>
+        </div>
+
+        <div id="announcement-banner" class="retro-banner banner-crimson hidden" role="status">
+          <div class="banner-content">
+            <i data-lucide="megaphone" aria-hidden="true"></i>
+            <span id="announcement-banner-text"></span>
+          </div>
+          <button type="button" id="announcement-banner-close" class="banner-close" aria-label="Dismiss announcement">Hide</button>
+        </div>
+      </div>
+
+      <!-- Bento Hub -->
+      <div class="hero-bento">
+        <!-- Main Poster Tile -->
+        <div class="bento-tile bento-main">
+          <h1 class="hero-logo-heading">
+            <span class="sr-only">OVERDRIVE</span>
+            <img src="./assets/hero-plaque.webp" alt="OVERDRIVE" class="hero-plaque-img" width="620" height="391" fetchpriority="high">
+          </h1>
+
+          <p class="hero-tagline">THE BEST OF THE BEST</p>
+          <p class="hero-copy" id="stall-tagline">
+            Food, games, and a whole lot of fun. Live scores and instant alerts.
+          </p>
+
+          <div class="hero-cta-row">
+            <button type="button" id="enable-alerts-btn" class="retro-btn retro-gold">
+              <i data-lucide="bell-ring" aria-hidden="true"></i>
+              <span id="enable-alerts-label">Enable Live Alerts</span>
+            </button>
+            <a href="#menu" class="retro-btn retro-teal">
+              <i data-lucide="utensils" aria-hidden="true"></i>
+              <span>Snack Menu</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Record Cabinet + Stall Stats Tiles -->
+        <div class="bento-side">
+          <div class="bento-tile bento-record" id="hero-hoop-widget" role="button" tabindex="0" aria-label="Current Hoop Blitz record. Click to celebrate with confetti.">
+            <div class="record-top">
+              <span class="record-label">
+                <i data-lucide="flame" aria-hidden="true"></i>
+                BEAT THE HIGH SCORE
+              </span>
+              <span id="sync-status" class="sync-pill">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span id="sync-status-text">Connecting...</span>
+              </span>
+            </div>
+
+            <div class="record-body">
+              <strong class="record-score" id="hero-live-score">—</strong>
+              <div class="record-meta">
+                <span class="record-game">Hoop Blitz</span>
+                <span class="record-holder" id="hero-live-holder">Waiting</span>
+              </div>
+            </div>
+
+            <span class="record-cta">
+              <i data-lucide="sparkles" aria-hidden="true"></i>
+              Tap to celebrate the record
+            </span>
+          </div>
+
+          <div class="bento-stats">
+            <div class="bento-tile stat-tile">
+              <span class="stat-value" id="stat-games-count">6</span>
+              <span class="stat-label">Games</span>
+            </div>
+            <div class="bento-tile stat-tile">
+              <span class="stat-value" id="stat-menu-count">4</span>
+              <span class="stat-label">Snacks</span>
+            </div>
+            <div class="bento-tile stat-tile stat-accent">
+              <span class="stat-value">DEC 25</span>
+              <span class="stat-label">Carnival</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Retro LED Marquee Ribbon (pure GPU CSS translateX) -->
+  <div class="marquee-band" aria-hidden="true">
+    <div class="marquee-track">
+      <span>HOOP BLITZ LIVE SENSOR</span><i class="m-star">★</i>
+      <span>FOOSBALL</span><i class="m-star">★</i>
+      <span>WIRE GAME</span><i class="m-star">★</i>
+      <span>10 SEC STOP</span><i class="m-star">★</i>
+      <span>BALLOON DARTS</span><i class="m-star">★</i>
+      <span>BOTTLE KNOCKER</span><i class="m-star">★</i>
+      <span>HOT MAGGI</span><i class="m-star">★</i>
+      <span>CHOCO LAVA MUFFIN</span><i class="m-star">★</i>
+      <span>COMBO PASS</span><i class="m-star">★</i>
+      <span>HOOP BLITZ LIVE SENSOR</span><i class="m-star">★</i>
+      <span>FOOSBALL</span><i class="m-star">★</i>
+      <span>WIRE GAME</span><i class="m-star">★</i>
+      <span>10 SEC STOP</span><i class="m-star">★</i>
+      <span>BALLOON DARTS</span><i class="m-star">★</i>
+      <span>BOTTLE KNOCKER</span><i class="m-star">★</i>
+      <span>HOT MAGGI</span><i class="m-star">★</i>
+      <span>CHOCO LAVA MUFFIN</span><i class="m-star">★</i>
+      <span>COMBO PASS</span><i class="m-star">★</i>
+    </div>
+  </div>
+
+  <main class="page-main">
+    <!-- High-score games + 10 Sec Stop winners + no-score games -->
+    <section id="scores" class="section">
+      <div class="section-head">
+        <div class="head-title-group">
+          <h2>Beat the High Score</h2>
+          <p class="section-sub">High scores only — Hoop Blitz and Balloon Darts.</p>
+        </div>
+        <span class="section-badge">
+          <i data-lucide="radio" aria-hidden="true"></i>
+          Hoop Blitz auto-syncs
+        </span>
+      </div>
+
+      <div id="highscore-grid" class="shields-grid" aria-live="polite"></div>
+
+      <!-- 10 Sec Stop successful players (extra fields: tries, scored at, reward won) -->
+      <div id="winners-panel" class="winners-panel hidden" aria-live="polite"></div>
+
+      <!-- Foosball, Wire Game (ring toss) & Bottle Knocker — no scores kept -->
+      <div id="fun-games-panel" class="fun-games-panel hidden" aria-live="polite"></div>
+    </section>
+
+    <!-- Authentic Open Chalkboard Snack Menu -->
+    <section id="menu" class="section">
+      <div class="chalk-menu">
+        <div class="chalk-head">
+          <div class="head-title-group">
+            <h2>Snack Menu</h2>
+            <p class="section-sub">Live prices &amp; stock straight from behind the counter.</p>
+          </div>
+          <span class="menu-summary" id="menu-summary"></span>
+        </div>
+
+        <div id="menu-grid" class="chalk-list" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Leaderboard with Stepped RetroUI Podium + Full Table -->
+    <section id="leaderboard" class="section">
+      <div class="section-head leaderboard-head">
+        <div class="head-title-group">
+          <h2>Leaderboard</h2>
+          <p class="section-sub">High-score games only. Players can stay Anonymous anytime.</p>
+        </div>
+
+        <div class="leaderboard-controls">
+          <div id="game-filter-group" class="segmented-control" role="tablist" aria-label="Filter scores by game"></div>
+
+          <div class="clay-dropdown" id="sort-dropdown">
+            <button
+              type="button"
+              id="sort-dropdown-trigger"
+              class="clay-dropdown-btn"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-labelledby="sort-dropdown-label"
+            >
+              <span id="sort-dropdown-label">Highest first</span>
+              <i data-lucide="chevron-down" class="dropdown-chevron" aria-hidden="true"></i>
+            </button>
+            <ul id="sort-dropdown-menu" class="clay-dropdown-menu hidden" role="listbox" aria-label="Sort leaderboard scores">
+              <li role="option" data-sort-value="highest" aria-selected="true" tabindex="-1">
+                <span>Highest first</span>
+                <i data-lucide="check" class="check-icon" aria-hidden="true"></i>
+              </li>
+              <li role="option" data-sort-value="newest" aria-selected="false" tabindex="-1">
+                <span>Newest first</span>
+                <i data-lucide="check" class="check-icon" aria-hidden="true"></i>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div id="podium-stage" class="podium-stage hidden" aria-label="Top three scores"></div>
+
+      <div class="leaderboard-panel">
+        <div class="table-wrap">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th scope="col">Rank</th>
+                <th scope="col">Player</th>
+                <th scope="col">Game</th>
+                <th scope="col" class="num-col">Score</th>
+                <th scope="col" class="time-col">Time</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+        </div>
+        <p id="leaderboard-empty" class="empty-state hidden">No high scores yet.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>OVERDRIVE &middot; December 25, 2026</span>
+      <span class="footer-tagline">The best of the best</span>
+    </div>
+  </footer>
+
+  <!-- Toast notifications -->
+  <div id="toast-container" class="toast-container" aria-live="assertive" aria-atomic="false"></div>
+
+  <!-- Protected Admin Dashboard Modal (#admin) -->
+  <div id="admin-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title" data-lenis-prevent>
+    <div class="modal-panel" data-lenis-prevent>
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <div>
+          <h2 id="admin-modal-title">Stall Admin Panel</h2>
+          <p class="modal-sub" id="admin-auth-status">Sign in to manage menu, stock, games, and scores.</p>
+        </div>
+        <button type="button" id="admin-close-btn" class="retro-icon-btn" aria-label="Close admin panel">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Auth Gate -->
+      <div id="admin-login-view" class="admin-login-view">
+        <form id="admin-login-form" class="form-stack">
+          <label class="field">
+            <span>Admin email</span>
+            <input type="email" id="login-email" class="retro-input" required autocomplete="username" placeholder="Admin email address">
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input type="password" id="login-password" class="retro-input" required autocomplete="current-password" placeholder="Enter your password">
+          </label>
+          <p id="login-error" class="form-error hidden" role="alert"></p>
+          <div class="login-actions">
+            <button type="submit" id="login-submit-btn" class="retro-btn retro-gold">Sign in</button>
+            <button type="button" id="google-login-btn" class="retro-btn retro-teal">Continue with Google</button>
+          </div>
+        </form>
+
+        <!-- Shown when an allowed admin signs in before verifying their email -->
+        <div id="verify-email-box" class="login-notice hidden">
+          <p><strong>Verify your email to unlock Stall Admin.</strong></p>
+          <p id="verify-email-text">We sent a verification link to your admin email. Open that link, then come back and sign in again.</p>
+          <div class="login-actions">
+            <button type="button" id="resend-verify-btn" class="retro-btn retro-gold">Resend verification email</button>
+            <button type="button" id="verify-signout-btn" class="retro-btn retro-surface">Sign out</button>
+          </div>
+        </div>
+
+        <!-- Shown while Firebase keys in config.js are still placeholders -->
+        <div id="firebase-setup-notice" class="login-notice hidden">
+          <p><strong>Live backend not connected.</strong></p>
+          <p>Firebase keys in <code>config.js</code> are still placeholders. Complete the steps in <code>SETUP.md</code> and paste your Firebase Web App config to go live. Stall Admin sign-in stays locked until then.</p>
+        </div>
+      </div>
+
+      <!-- Authenticated Dashboard -->
+      <div id="admin-dashboard-view" class="hidden">
+        <div class="admin-topbar">
+          <div class="segmented-control admin-tabs" role="tablist" aria-label="Admin sections">
+            <button type="button" class="seg-btn active" role="tab" data-admin-tab="menu" aria-selected="true">Menu &amp; Stock</button>
+            <button type="button" class="seg-btn" role="tab" data-admin-tab="scores" aria-selected="false">Scores</button>
+            <button type="button" class="seg-btn" role="tab" data-admin-tab="games" aria-selected="false">Games</button>
+            <button type="button" class="seg-btn" role="tab" data-admin-tab="alerts" aria-selected="false">Alerts</button>
+          </div>
+          <button type="button" id="admin-signout-btn" class="retro-btn retro-surface retro-sm">Sign out</button>
+        </div>
+
+        <div id="admin-tab-menu" class="admin-tab-panel">
+          <div id="admin-menu-list" class="admin-list"></div>
+
+          <form id="admin-add-menu-form" class="retro-subpanel form-grid">
+            <h3 class="subpanel-title">Add menu item</h3>
+            <label class="field">
+              <span>Item name</span>
+              <input type="text" id="new-item-name" class="retro-input" required maxlength="60" placeholder="e.g., Hot Cocoa">
+            </label>
+            <label class="field">
+              <span>Price (<span class="currency-label">₹</span>)</span>
+              <input type="number" id="new-item-price" class="retro-input" required min="0" max="10000" step="1" placeholder="50">
+            </label>
+            <label class="field field-wide">
+              <span>Short description</span>
+              <input type="text" id="new-item-desc" class="retro-input" maxlength="100" placeholder="Warm cup topped with mini marshmallows">
+            </label>
+            <label class="field">
+              <span>Initial status</span>
+              <select id="new-item-status" class="retro-select">
+                <option value="in_stock">In Stock</option>
+                <option value="low_stock">Low Stock</option>
+                <option value="out_of_stock">Out of Stock</option>
+              </select>
+            </label>
+            <div class="field field-submit">
+              <button type="submit" class="retro-btn retro-teal">Add item</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="admin-tab-scores" class="admin-tab-panel hidden">
+          <p class="admin-note">Only score-enabled games appear below. Foosball, Wire Game and Bottle Knocker have no score or high-score options.</p>
+          <form id="admin-score-form" class="retro-subpanel form-grid">
+            <h3 class="subpanel-title" id="score-form-title">Add high score</h3>
+            <input type="hidden" id="edit-score-id" value="">
+            <label class="field">
+              <span>Game</span>
+              <select id="score-game-input" class="retro-select" required></select>
+            </label>
+            <label class="field" id="score-value-wrap">
+              <span>High score</span>
+              <input type="number" id="score-value-input" class="retro-input" min="0" max="9999" step="1" placeholder="42">
+            </label>
+            <label class="field hidden" id="winner-tries-wrap">
+              <span>Number of tries</span>
+              <input type="number" id="winner-tries-input" class="retro-input" min="1" max="999" step="1" placeholder="3">
+            </label>
+            <label class="field hidden" id="winner-scored-at-wrap">
+              <span>Scored at</span>
+              <input type="datetime-local" id="winner-scored-at-input" class="retro-input">
+            </label>
+            <label class="field hidden" id="winner-reward-wrap">
+              <span>Reward won</span>
+              <input type="text" id="winner-reward-input" class="retro-input" maxlength="80" placeholder="e.g., Choco Lava Muffin">
+            </label>
+            <label class="field">
+              <span>Player name</span>
+              <input type="text" id="score-player-input" class="retro-input" maxlength="40" placeholder="Aarav">
+            </label>
+            <label class="checkbox-field">
+              <input type="checkbox" id="score-anon-input">
+              <span>Show as "Anonymous" publicly</span>
+            </label>
+            <label class="field field-wide hidden" id="score-private-note-wrap">
+              <span>Private admin note (hidden from visitors)</span>
+              <input type="text" id="score-private-note-input" class="retro-input" maxlength="60" placeholder="Real name or phone for prize handout">
+            </label>
+            <p id="score-form-error" class="form-error hidden field-wide" role="alert"></p>
+            <div class="field field-submit row-actions">
+              <button type="submit" id="score-submit-btn" class="retro-btn retro-gold">Save high score</button>
+              <button type="button" id="score-cancel-edit-btn" class="retro-btn retro-surface hidden">Cancel</button>
+            </div>
+          </form>
+
+          <div id="admin-scores-list" class="admin-list"></div>
+        </div>
+
+        <div id="admin-tab-games" class="admin-tab-panel hidden">
+          <div id="admin-games-list" class="admin-list"></div>
+
+          <form id="admin-add-game-form" class="retro-subpanel form-grid">
+            <h3 class="subpanel-title">Add new game</h3>
+            <label class="field">
+              <span>Game name</span>
+              <input type="text" id="new-game-name" class="retro-input" required maxlength="60" placeholder="e.g., Ring the Bell">
+            </label>
+            <label class="field">
+              <span>Short ID (no spaces)</span>
+              <input type="text" id="new-game-id" class="retro-input" required maxlength="32" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="ring-the-bell">
+            </label>
+            <label class="field">
+              <span>Score tracking</span>
+              <select id="new-game-score-mode" class="retro-select">
+                <option value="none" selected>No scores — just for fun</option>
+                <option value="high-score">High score table</option>
+                <option value="winners">Successful players (10 Sec Stop style)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Score source</span>
+              <select id="new-game-source" class="retro-select">
+                <option value="manual">Manual (Admin)</option>
+                <option value="esp32">ESP32 Auto</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Short label</span>
+              <input type="text" id="new-game-icon" class="retro-input" maxlength="8" placeholder="🎯">
+            </label>
+            <label class="field field-wide">
+              <span>Short tagline</span>
+              <input type="text" id="new-game-tagline" class="retro-input" maxlength="90" placeholder="Three rings to beat the bell">
+            </label>
+            <div class="field field-submit">
+              <button type="submit" class="retro-btn retro-teal">Add game</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="admin-tab-alerts" class="admin-tab-panel hidden">
+          <form id="admin-announcement-form" class="retro-subpanel form-stack">
+            <h3 class="subpanel-title">Live announcement banner</h3>
+            <label class="field">
+              <span>Message shown to every open phone &amp; pushed as an alert</span>
+              <textarea id="announcement-input" class="retro-input retro-textarea" rows="3" maxlength="220" placeholder="Fresh batch of Maggi coming off the stove in 5 minutes!"></textarea>
+            </label>
+            <div class="row-actions">
+              <button type="submit" class="retro-btn retro-crimson">Broadcast announcement</button>
+              <button type="button" id="announcement-clear-btn" class="retro-btn retro-surface">Clear active banner</button>
+            </div>
+          </form>
+
+          <div class="retro-subpanel status-summary">
+            <h3 class="subpanel-title">System status</h3>
+            <dl class="status-dl">
+              <div>
+                <dt>Backend mode</dt>
+                <dd id="admin-mode-readout">Not connected</dd>
+              </div>
+              <div>
+                <dt>Last live sync</dt>
+                <dd id="admin-sync-readout">Just now</dd>
+              </div>
+              <div>
+                <dt>Browser alerts</dt>
+                <dd id="admin-notif-readout">Default</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightweight production CDN libraries (zero build step, mobile-first native scroll) -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.475.0/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+
+  <!-- Firebase v10 compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js" defer></script>
+
+  <script src="./config.js" defer></script>
+  <script src="./app.js" defer></script>
+  <script type="module" src="./animations.js"></script>
+</body>
+</html>

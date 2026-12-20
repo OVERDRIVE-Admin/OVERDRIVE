@@ -1,0 +1,88 @@
+{
+  "games": {
+    "basketball": {
+      "name": "Hoop Blitz",
+      "source": "esp32",
+      "mode": "high-score",
+      "icon": "🏀",
+      "tagline": "Beat the machine. Highest score holds the crown.",
+      "active": true,
+      "order": 1
+    },
+    "balloon-darts": {
+      "name": "Balloon Darts",
+      "source": "manual",
+      "mode": "high-score",
+      "icon": "🎯",
+      "tagline": "Pop balloons, chase the top score.",
+      "active": true,
+      "order": 2
+    },
+    "10-sec-stop": {
+      "name": "10 Sec Stop",
+      "source": "manual",
+      "mode": "winners",
+      "icon": "⏱️",
+      "tagline": "Stop the clock at 10.00 seconds to win a reward.",
+      "active": true,
+      "order": 3
+    },
+    "foosball": {
+      "name": "Foosball",
+      "source": "manual",
+      "mode": "none",
+      "icon": "⚽",
+      "tagline": "Grab a friend and spin to win.",
+      "active": true,
+      "order": 4
+    },
+    "wire-game": {
+      "name": "Wire Game",
+      "source": "manual",
+      "mode": "none",
+      "icon": "🌀",
+      "tagline": "Steady hands only — guide the ring along the wire.",
+      "active": true,
+      "order": 5
+    },
+    "bottle-knocker": {
+      "name": "Bottle Knocker",
+      "source": "manual",
+      "mode": "none",
+      "icon": "🍾",
+      "tagline": "Knock them all down in one swing.",
+      "active": true,
+      "order": 6
+    }
+  },
+  "menu": {
+    "maggi": {
+      "name": "Maggi",
+      "description": "Hot masala noodles, made fresh at the stall.",
+      "price": 40,
+      "status": "in_stock",
+      "order": 1
+    },
+    "chocolate-parle-g-rolls": {
+      "name": "Chocolate-filled Parle-G rolls",
+      "description": "Crunchy Parle-G rolled with melty chocolate inside.",
+      "price": 30,
+      "status": "in_stock",
+      "order": 2
+    },
+    "choco-lava-muffin": {
+      "name": "Choco Lava Muffin",
+      "description": "Warm muffin with a gooey chocolate centre.",
+      "price": 40,
+      "status": "in_stock",
+      "order": 3
+    },
+    "combo-pass": {
+      "name": "Combo Pass",
+      "description": "One pass, all the games — plus a snack.",
+      "price": 60,
+      "status": "in_stock",
+      "order": 4
+    }
+  }
+}

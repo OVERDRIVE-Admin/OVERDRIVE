@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#173830"/>
+      <stop offset="100%" stop-color="#091311"/>
+    </radialGradient>
+    <radialGradient id="ball" cx="38%" cy="38%" r="62%">
+      <stop offset="0%" stop-color="#ff9b3d"/>
+      <stop offset="55%" stop-color="#f05a22"/>
+      <stop offset="100%" stop-color="#b82f12"/>
+    </radialGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="#f6c453" stroke-opacity="0.45" stroke-width="2"/>
+  <g filter="url(#glow)">
+    <circle cx="32" cy="36" r="19" fill="url(#ball)" stroke="#3d1208" stroke-width="2.2"/>
+    <path d="M13 36h38M32 17v38" stroke="#3d1208" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M18.5 22.5c6 6 6 21 0 27M45.5 22.5c-6 6-6 21 0 27" stroke="#3d1208" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+  <g transform="rotate(-14 32 18)">
+    <path d="M17 20 C20 6, 36 3, 47 16 L44 21 Z" fill="#e63946" stroke="#8d1620" stroke-width="1.5"/>
+    <rect x="15" y="18" width="29" height="6.5" rx="3.2" fill="#fffaf0"/>
+    <circle cx="48.5" cy="17" r="4.2" fill="#fffaf0"/>
+  </g>
+  <g transform="translate(47 47)">
+    <ellipse cx="-3" cy="2" rx="5.5" ry="3" transform="rotate(-30 -3 2)" fill="#18a567"/>
+    <ellipse cx="4" cy="2" rx="5.5" ry="3" transform="rotate(30 4 2)" fill="#128050"/>
+    <circle cx="0.5" cy="3.5" r="2.6" fill="#ff4d5a"/>
+    <circle cx="-1.8" cy="1.8" r="1.9" fill="#f6c453"/>
+  </g>
+</svg>
